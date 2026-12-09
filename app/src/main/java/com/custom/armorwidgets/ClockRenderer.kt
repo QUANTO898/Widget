@@ -78,29 +78,30 @@ object ClockRenderer {
         val hourAngle = Math.toRadians(((hour % 12 + minute / 60f) * 30 - 90).toDouble())
         val minAngle = Math.toRadians((minute * 6 - 90).toDouble())
 
-        val handPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        val hourHandPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             strokeCap = Paint.Cap.ROUND
+            color = Color.parseColor("#B8B5AD")
+            strokeWidth = 13f
             setShadowLayer(8f, 2f, 4f, Color.argb(210, 0, 0, 0))
         }
-
-        // Часовая стрелка (приглушённый светло-серый)
-        handPaint.color = Color.parseColor("#B8B5AD")
-        handPaint.strokeWidth = 13f
         canvas.drawLine(
             cx, cy,
             (cx + (radius * 0.52f) * cos(hourAngle)).toFloat(),
             (cy + (radius * 0.52f) * sin(hourAngle)).toFloat(),
-            handPaint
+            hourHandPaint
         )
 
-        // Минутная стрелка (приглушённый горчичный под куртку)
-        handPaint.color = Color.parseColor("#9E7B2F")
-        handPaint.strokeWidth = 8f
+        val minHandPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            strokeCap = Paint.Cap.ROUND
+            color = Color.parseColor("#9E7B2F")
+            strokeWidth = 8f
+            setShadowLayer(8f, 2f, 4f, Color.argb(210, 0, 0, 0))
+        }
         canvas.drawLine(
             cx, cy,
             (cx + (radius * 0.76f) * cos(minAngle)).toFloat(),
             (cy + (radius * 0.76f) * sin(minAngle)).toFloat(),
-            handPaint
+            minHandPaint
         )
 
         // 5. Прямоугольное окошко поверх стрелок (без скругления)
@@ -113,7 +114,6 @@ object ClockRenderer {
             cy + boxHeight / 2f
         )
 
-        // Тень под плашкой для отделения от стрелок
         val boxShadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.parseColor("#0D0D0F")
             style = Paint.Style.FILL
@@ -180,14 +180,12 @@ object ClockRenderer {
         canvas.save()
         canvas.clipRect(rect)
 
-        // Тёмный базовый фон плашки
         val basePaint = Paint().apply {
             color = Color.parseColor("#0B0B0D")
             style = Paint.Style.FILL
         }
         canvas.drawRect(rect, basePaint)
 
-        // Линии топографической карты
         val topoPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.argb(45, 190, 185, 175)
             style = Paint.Style.STROKE
@@ -207,7 +205,6 @@ object ClockRenderer {
             canvas.drawPath(path, topoPaint)
         }
 
-        // Замкнутые контуры высот
         val ringCenter1X = rect.left + rect.width() * 0.22f
         val ringCenter1Y = rect.top + rect.height() * 0.32f
         for (r in 1..4) {
@@ -236,9 +233,9 @@ object ClockRenderer {
     }
 
     private fun getMutedBatteryColor(pct: Int): Int {
-        val highColor = Color.parseColor("#5A6B32") // Приглушённый оливково-болотный (100%)
-        val midColor = Color.parseColor("#8F6D22")  // Тёмная охра / горчичный (50%)
-        val lowColor = Color.parseColor("#7A2222")  // Глубокий тёмно-бордовый (0%)
+        val highColor = Color.parseColor("#5A6B32")
+        val midColor = Color.parseColor("#8F6D22")
+        val lowColor = Color.parseColor("#7A2222")
 
         return if (pct >= 50) {
             val fraction = (pct - 50) / 50f
