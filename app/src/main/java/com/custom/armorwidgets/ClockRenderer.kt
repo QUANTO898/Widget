@@ -86,8 +86,8 @@ object ClockRenderer {
         }
         canvas.drawLine(
             cx, cy,
-            (cx + (radius * 0.52f) * cos(hourAngle)).toFloat(),
-            (cy + (radius * 0.52f) * sin(hourAngle)).toFloat(),
+            (cx + (radius * 0.68f) * cos(hourAngle)).toFloat(),
+            (cy + (radius * 0.68f) * sin(hourAngle)).toFloat(),
             hourHandPaint
         )
 
