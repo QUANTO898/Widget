@@ -22,7 +22,7 @@ object ClockRenderer {
         val safePct = batteryPct.coerceIn(0, 100)
         val dynamicBatteryColor = getMutedBatteryColor(safePct)
 
-        // 1. Затемнённый полупрозрачный фон циферблата
+        // 1. Фон циферблата
         val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.argb(195, 10, 10, 12)
             style = Paint.Style.FILL
@@ -30,13 +30,13 @@ object ClockRenderer {
         canvas.drawCircle(cx, cy, radius, bgPaint)
 
         // 2. Шкала батареи по краю
-        val strokeWidth = 22f
+        val ringWidth = 22f
         val arcRect = RectF(cx - radius + 12f, cy - radius + 12f, cx + radius - 12f, cy + radius - 12f)
 
         val batteryBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.argb(60, 140, 140, 140)
             style = Paint.Style.STROKE
-            this.strokeWidth = strokeWidth
+            strokeWidth = ringWidth
             strokeCap = Paint.Cap.ROUND
         }
         canvas.drawArc(arcRect, -90f, 360f, false, batteryBgPaint)
@@ -44,13 +44,13 @@ object ClockRenderer {
         val batteryPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = dynamicBatteryColor
             style = Paint.Style.STROKE
-            this.strokeWidth = strokeWidth
+            strokeWidth = ringWidth
             strokeCap = Paint.Cap.ROUND
         }
         val sweepAngle = (safePct / 100f) * 360f
         canvas.drawArc(arcRect, -90f, sweepAngle, false, batteryPaint)
 
-        // 3. Приглушённые риски циферблата
+        // 3. Риски циферблата
         val tickPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             strokeCap = Paint.Cap.ROUND
         }
@@ -70,7 +70,7 @@ object ClockRenderer {
             canvas.drawLine(startX, startY, stopX, stopY, tickPaint)
         }
 
-        // 4. Стрелки (рисуются ДО центрального окошка, чтобы выглядывать из-под него)
+        // 4. Стрелки (под плашкой)
         val cal = Calendar.getInstance()
         val hour = cal.get(Calendar.HOUR_OF_DAY)
         val minute = cal.get(Calendar.MINUTE)
@@ -121,10 +121,8 @@ object ClockRenderer {
         }
         canvas.drawRect(boxRect, boxShadowPaint)
 
-        // Топографическая текстура внутри строгого прямоугольника
         drawTopographicTexture(canvas, boxRect)
 
-        // Двойная рамка без скругления углов
         val outerBorderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.parseColor("#6E5826")
             style = Paint.Style.STROKE
@@ -145,7 +143,7 @@ object ClockRenderer {
         }
         canvas.drawRect(innerBorderRect, innerBorderPaint)
 
-        // 6. Увеличенный текст времени и заряда батареи внутри окошка
+        // 6. Увеличенные цифры времени и заряда
         val customTypeface = try {
             ResourcesCompat.getFont(context, R.font.old_london)
         } catch (e: Exception) {
